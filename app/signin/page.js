@@ -49,15 +49,15 @@ export default async function SigninPage({ searchParams }) {
 
 	return (
 		<LayoutSplit aside={aside}>
-			<header className="flex h-9 items-center">
+			<header className="flex h-9 items-center justify-center">
 				<LogoWordmark href="/" className="rounded-md" />
 			</header>
 			<div className="flex flex-1 items-center justify-center py-12">
 				<div className="w-full max-w-[22rem] animate-enter">
-					<h1 className="font-display text-[2.5rem] leading-[1.05] font-[480] tracking-[-0.03em] text-balance">
+					<h1 className="text-center font-display text-[1.75rem] leading-[1.15] font-[480] tracking-[-0.02em] text-balance">
 						{invitation ? `Join ${invitation.newsletter.name}` : "Sign in to The Algorithm"}
 					</h1>
-					{intro && <p className="mt-3 text-[15px] leading-6 text-pretty text-muted-foreground">{intro}</p>}
+					{intro && <p className="mt-3 text-center text-[15px] leading-6 text-pretty text-muted-foreground">{intro}</p>}
 					{oauthRequest?.isExpired ? null : (
 						<div className="mt-8">
 							{isGoogleEnabled() && !invitation && (
@@ -71,7 +71,7 @@ export default async function SigninPage({ searchParams }) {
 								</>
 							)}
 							{typeof error === "string" && (
-								<p role="alert" className="mb-3 text-sm text-pretty text-destructive">
+								<p role="alert" className="mb-3 text-center text-sm text-pretty text-destructive">
 									{getSignupError(error) ?? "Google sign-in failed. Try again."}
 								</p>
 							)}
