@@ -255,6 +255,20 @@ describe("signups from forms on other sites", () => {
 		assert.ok(html.includes("Back to reader-blog.example"));
 	});
 
+	test("a pending contact joins when they sign up again and double opt-in is off", async () => {
+		const user = await customer("embed-pending@example.com");
+		await m.Contact.create({ accountId: user.accountId, newsletterId: user.newsletterId, email: "stuck@example.org", status: "pending" });
+		const response = await post(user.newsletterId, { email: "stuck@example.org", website: "" }, {
+			json: false,
+			headers: { origin: "https://reader-blog.example", referer: "https://reader-blog.example/" },
+		});
+		const { done } = readDone(response);
+		assert.equal(done.result, "subscribed");
+		const contact = await findContact(user, "stuck@example.org");
+		assert.equal(contact.status, "active");
+		assert.ok(contact.confirmedAt, "the repeat signup stands in for the confirmation click");
+	});
+
 	test("the plain form's fields posted with fetch answer in JSON, as the AI agent's prompt says", async () => {
 		const user = await customer("embed-fetch@example.com");
 		const response = await post(user.newsletterId, { email: "fetched@example.org", website: "" }, {
