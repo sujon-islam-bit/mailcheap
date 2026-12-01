@@ -104,6 +104,15 @@ test("customers can't claim MailCheap's domains", () => {
 	for (const domain of ["example", "-bad.com", "a..b.com", "exa mple.com"]) assert.match(getDomainProblem(domain, options), /Enter a domain/, domain);
 });
 
+test("a self-hosted server can send from the domain its app host sits under", () => {
+	const options = { sharedDomain: null, appHost: "mail.example.com" };
+	assert.equal(getDomainProblem("example.com", options), null, "the app host's parent domain is the owner's own");
+	for (const domain of ["mail.example.com", "sub.mail.example.com", "mailcheap.ai", "amazonses.com"]) {
+		assert.match(getDomainProblem(domain, options), /can't be added/, domain);
+	}
+	assert.equal(getDomainProblem("other.com", options), null);
+});
+
 test("with the app's own domain shared, <slug>.mailcheap.ai is the shared address and the rest of mailcheap.ai stays MailCheap's", () => {
 	const sharedDomain = "mailcheap.ai";
 	const options = { sharedDomain, appHost: "mailcheap.ai" };
