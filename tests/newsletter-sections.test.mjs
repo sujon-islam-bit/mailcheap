@@ -39,6 +39,17 @@ function fullForm(section) {
 		welcomePreviewText: "",
 		welcomeFormat: "rich",
 		welcomeContent: "<p>Hi</p>",
+		followup1Enabled: "on",
+		followup1DelayDays: "2",
+		followup1Subject: "Start with these 3",
+		followup1PreviewText: "",
+		followup1Format: "markdown",
+		followup1Content: "Quick catch-up.",
+		followup2DelayDays: "4",
+		followup2Subject: "How it runs",
+		followup2PreviewText: "",
+		followup2Format: "markdown",
+		followup2Content: "A system, not motivation.",
 		confirmationSubject: "Confirm",
 		confirmationPreviewText: "",
 		confirmationFormat: "rich",
@@ -114,6 +125,11 @@ test("a collapsed email section sends nothing of it, so what it saved stays", ()
 
 	const welcomeCollapsed = fullForm("welcome");
 	for (const key of ["welcomeEnabled", ...fieldsOf("welcome")]) welcomeCollapsed.delete(key);
+	for (const step of [1, 2]) {
+		welcomeCollapsed.delete(`followup${step}Enabled`);
+		welcomeCollapsed.delete(`followup${step}DelayDays`);
+		for (const key of fieldsOf(`followup${step}`)) welcomeCollapsed.delete(key);
+	}
 	assert.deepEqual(readSettingsForm(welcomeCollapsed), {});
 
 	const cleanupOff = fullForm("cleanup");
@@ -122,6 +138,10 @@ test("a collapsed email section sends nothing of it, so what it saved stays", ()
 
 	assert.deepEqual(readSettingsForm(fullForm("welcome")), {
 		welcome: { enabled: true, subject: "Welcome", previewText: "", format: "rich", content: "<p>Hi</p>" },
+		followups: [
+			{ enabled: true, delayDays: 2, subject: "Start with these 3", previewText: "", format: "markdown", content: "Quick catch-up." },
+			{ enabled: false, delayDays: 4, subject: "How it runs", previewText: "", format: "markdown", content: "A system, not motivation." },
+		],
 		requireConfirmation: false,
 	});
 });

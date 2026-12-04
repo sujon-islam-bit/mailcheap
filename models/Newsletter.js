@@ -86,6 +86,25 @@ const newsletterSchema = new mongoose.Schema(
 			markdown: { type: String },
 			html: { type: String },
 		},
+		// The welcome sequence's timed follow-ups (lib/followups.js): up to two, each the welcome email's shape plus
+		// the days after a signup when it goes out. A step never saved stays off.
+		followups: {
+			type: [
+				new mongoose.Schema(
+					{
+						enabled: { type: Boolean, default: false },
+						delayDays: { type: Number, min: 1, max: 30 },
+						subject: { type: String, trim: true },
+						previewText: { type: String, trim: true },
+						format: { type: String, enum: ["markdown", "rich"] },
+						markdown: { type: String },
+						html: { type: String },
+					},
+					{ _id: false }
+				),
+			],
+			default: undefined,
+		},
 		// The newsletter's own confirmation email; the built-in one goes out until it has one.
 		confirmation: {
 			subject: { type: String, trim: true },

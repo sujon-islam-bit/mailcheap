@@ -24,6 +24,7 @@ import { CONFIRM_URL_PLACEHOLDER, KEEP_URL_PLACEHOLDER } from "@/lib/action-link
 import { getNewsletterHost } from "@/lib/archive-hosts";
 import { CLEANUP_LIMITS, LAST_CHANCE_DAYS, getCleanupSettings } from "@/lib/cleanup";
 import { CONFIRM_BUTTON_TEXT } from "@/lib/confirmation-content";
+import { FOLLOWUP_DELAY_LIMITS } from "@/lib/followups";
 import { formatNumber } from "@/lib/format";
 import { KEEP_BUTTON_TEXT } from "@/lib/last-chance-content";
 import { isSameEmail } from "@/lib/newsletter-emails";
@@ -434,6 +435,14 @@ function SectionWelcome({
 	const { isWelcomeEnabled, welcome } = draft;
 	const isConfirmationOn = Boolean(newsletter.requireConfirmation);
 	const changeWelcome = useCallback((changes) => setDraft((current) => ({ ...current, welcome: { ...current.welcome, ...changes } })), [setDraft]);
+	const changeFollowup = useCallback(
+		(step, changes) =>
+			setDraft((current) => ({
+				...current,
+				followups: (current.followups ?? []).map((slot, index) => (index === step - 1 ? { ...slot, ...changes } : slot)),
+			})),
+		[setDraft]
+	);
 
 	function switchWelcome(isEnabled) {
 		const next = isEnabled ? prefillWelcome(welcome, { name: draft.name, description: draft.description }) : welcome;
@@ -447,6 +456,7 @@ function SectionWelcome({
 	}
 
 	return (
+		<>
 		<Section
 			title="Send to new subscribers"
 			stagger={1}
@@ -502,6 +512,71 @@ function SectionWelcome({
 				description="Sends the saved welcome email, with [Test] before its subject."
 				contactHint="The welcome email as this contact would get it, with their first name and fields."
 				onSend={(values) => sendWelcomeTest(newsletter._id, values)}
+			/>
+		</Section>
+		{[1, 2].map((step) => (
+			<SectionFollowup
+				key={step}
+				step={step}
+				slot={draft.followups?.[step - 1]}
+				onChange={changeFollowup}
+				newsletter={newsletter}
+				previewNewsletter={previewNewsletter}
+				sender={sender}
+				contactFields={contactFields}
+				discardCount={discardCount}
+				stagger={step + 1}
+			/>
+		))}
+		</>
+	);
+}
+
+// One of the welcome sequence's follow-ups (lib/followups.js): its own switch, its delay in days and its editor,
+// saved with the welcome email on its page.
+function SectionFollowup({ step, slot, onChange, newsletter, previewNewsletter, sender, contactFields, discardCount, stagger }) {
+	if (!slot) return null;
+	const name = `followup${step}`;
+	return (
+		<Section
+			title={`Follow-up ${step}`}
+			stagger={stagger}
+			action={
+				<Switch
+					name={`${name}Enabled`}
+					checked={slot.enabled}
+					onCheckedChange={(isChecked) => onChange(step, { enabled: isChecked })}
+					aria-label={`Follow-up ${step}`}
+				/>
+			}
+		>
+			<p className="px-4 py-3 text-sm text-pretty text-muted-foreground">
+				Goes to each new subscriber {slot.delayDays || "—"} days after they join, while they&apos;re still subscribed.
+			</p>
+			<Field label="Days after signup">
+				<span className="flex items-center gap-2">
+					<Input
+						name={`${name}DelayDays`}
+						type="number"
+						inputMode="numeric"
+						min={FOLLOWUP_DELAY_LIMITS.min}
+						max={FOLLOWUP_DELAY_LIMITS.max}
+						value={slot.delayDays}
+						onChange={(event) => onChange(step, { delayDays: event.target.value })}
+						className="w-28 tabular-nums"
+					/>
+					<span className="text-sm text-muted-foreground">days</span>
+				</span>
+			</Field>
+			<EditorEmail
+				key={`${discardCount}-${name}`}
+				name={name}
+				email={slot}
+				onChange={(changes) => onChange(step, changes)}
+				newsletter={newsletter}
+				previewNewsletter={previewNewsletter}
+				sender={sender}
+				contactFields={contactFields}
 			/>
 		</Section>
 	);

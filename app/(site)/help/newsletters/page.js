@@ -4,6 +4,7 @@ import FigureHelp from "@/components/FigureHelp";
 import LinkApp from "@/components/LinkApp";
 import { CLEANUP_LIMITS, getCleanupDefaults } from "@/lib/cleanup";
 import { getArchiveCnameTarget, getSharedDomain, isCloud } from "@/lib/config";
+import { FOLLOWUP_DELAY_LIMITS } from "@/lib/followups";
 import { formatWindow } from "@/lib/format";
 import { getHelpHref, getHelpPageMetadata } from "@/lib/help";
 import { INBOX_CHECK_LIMIT } from "@/lib/inbox-check";
@@ -156,6 +157,15 @@ export default function NewslettersPage() {
 					reset or you upgrade, and people who join meanwhile don&apos;t get one later.
 				</p>
 			)}
+
+			<h2 id="follow-ups">Follow-up emails</h2>
+			<p>
+				Two more emails in the welcome sequence, under the welcome email on the{" "}
+				<LinkApp href="/newsletters/welcome">Welcome email page</LinkApp>. Each has its own switch and its own delay, from{" "}
+				{FOLLOWUP_DELAY_LIMITS.min} to {FOLLOWUP_DELAY_LIMITS.max} days after a subscriber joins: write the first for a few days
+				in, the second for later in their first week. A follow-up goes only to subscribers who are still on your list when its
+				day comes, and each subscriber gets each one once. Like welcome emails, they count toward your plan&apos;s emails.
+			</p>
 
 			<h2 id="list-cleanup">List cleanup</h2>
 			<p>

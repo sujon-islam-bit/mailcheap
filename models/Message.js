@@ -17,8 +17,10 @@ export const MESSAGE_STATUSES = [
 
 const messageSchema = new mongoose.Schema(
 	{
-		kind: { type: String, enum: ["campaign", "last-chance", "welcome", "confirmation", "test"], required: true },
+		kind: { type: String, enum: ["campaign", "last-chance", "welcome", "confirmation", "followup", "test"], required: true },
 		campaignId: { type: mongoose.Schema.Types.ObjectId, ref: "Campaign" },
+		// A follow-up email's step in its newsletter's welcome sequence (lib/followups.js): 1 or 2.
+		followupStep: { type: Number },
 		newsletterId: { type: mongoose.Schema.Types.ObjectId, ref: "Newsletter", required: true },
 		contactId: { type: mongoose.Schema.Types.ObjectId, ref: "Contact" },
 		email: { type: String, required: true, lowercase: true, trim: true },
@@ -58,6 +60,11 @@ messageSchema.index(
 messageSchema.index(
 	{ campaignId: 1, contactId: 1, kind: 1 },
 	{ unique: true, partialFilterExpression: { kind: "last-chance" } }
+);
+// And at most one of each follow-up step per contact, however often the cron runs.
+messageSchema.index(
+	{ contactId: 1, followupStep: 1 },
+	{ unique: true, partialFilterExpression: { kind: "followup" } }
 );
 messageSchema.index({ providerMessageId: 1 }, { sparse: true });
 // A contact's emails, newest first (lib/contact-emails.js), and the checks on its welcome and confirmation emails.
