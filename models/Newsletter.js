@@ -9,6 +9,7 @@ const newsletterSchema = new mongoose.Schema(
 		// Unique across accounts: the archive lives at /archive/<slug>.
 		slug: { type: String, required: true, unique: true, lowercase: true, trim: true },
 		imageUrl: { type: String, trim: true },
+	bimiLogoUrl: { type: String, trim: true },
 		fromName: { type: String, trim: true },
 		fromEmail: { type: String, required: true, lowercase: true, trim: true },
 		// Where replies to its emails go while it has no author (lib/sender-rules.js resolveFrom), as set before authors.

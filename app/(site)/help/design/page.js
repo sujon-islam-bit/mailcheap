@@ -89,7 +89,7 @@ export default function DesignPage() {
 
 			<h2 id="emails">In emails</h2>
 			<p>
-				Pick Rundown on the Design page or in the editor&apos;s Design sidebar and emails written in the editor or in Markdown get a black masthead with your newsletter&apos;s name, a bordered
+				Pick Rundown on the Design page or in the editor&apos;s Design sidebar and emails written in the editor or in Markdown get a black masthead with your newsletter&apos;s logo, a bordered
 				box for the words, black section bars for Heading 2, blue buttons and links, and a dark footer. Normal keeps your theme&apos;s look. The Design sidebar also inserts section bars, bordered boxes, blue buttons and pictures.
 			</p>
 			<p>

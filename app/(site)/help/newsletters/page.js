@@ -74,6 +74,11 @@ export default function NewslettersPage() {
 					{sharedDomain && ", or to your account's email"}.
 				</li>
 				<li>
+					<strong>Sender logo (BIMI)</strong>: an https:// link to an SVG Tiny PS logo, shown beside your name in Gmail and
+					Yahoo. Add the DNS TXT record the field shows at <code>default._bimi</code> on your sending domain. It needs DMARC
+					enforcement, and Gmail also needs a VMC or CMC certificate for the logo.
+				</li>
+				<li>
 					<strong>Postal address</strong>: printed in the footer of every email, as anti-spam laws ask.{" "}
 					{isCloud()
 						? "Until you set yours, emails print MailCheap's business address. Saved empty, emails wait until you add one."

@@ -152,6 +152,7 @@ export default function FormNewsletter({
 					fromEmail={fromEmail}
 					defaultPostalAddress={defaultPostalAddress}
 					authors={authors}
+					appUrl={appUrl}
 				/>
 			)}
 			{section === "signups" && <SectionSignups {...form} review={signupReviews?.confirmation} />}
@@ -251,9 +252,9 @@ function SectionGeneral({ draft, setDraft, set, newsletter, sharedDomain, appUrl
 	);
 }
 
-function SectionSender({ draft, set, update, newsletter, domains, sharedDomain, fromEmail, defaultPostalAddress, authors }) {
+function SectionSender({ draft, set, update, newsletter, domains, sharedDomain, fromEmail, defaultPostalAddress, authors, appUrl }) {
 	const postalAddressRef = useRef(null);
-	const { slug, fromName, fromLocal, fromDomain, postalAddress } = draft;
+	const { slug, fromName, fromLocal, fromDomain, postalAddress, bimiLogoUrl } = draft;
 	const sharedAddress = sharedDomain ? getSharedAddress(slug || "slug", sharedDomain) : null;
 	const isShared = Boolean(sharedDomain) && fromDomain === sharedDomain;
 	const isDomainUnverified = !isShared && domains.some(({ domain, verified }) => domain === fromDomain && !verified);
@@ -345,6 +346,30 @@ function SectionSender({ draft, set, update, newsletter, domains, sharedDomain, 
 					placeholder="Company name, street, city, country"
 					className="scroll-mt-28"
 					onChange={update("postalAddress")}
+				/>
+			</Field>
+			<Field
+				label="Sender logo (BIMI)"
+				hint={
+					<>
+						Logo beside your name in Gmail/Yahoo. Needs DMARC enforcement and, for Gmail, a VMC/CMC certificate. Add this
+						DNS TXT record: <code className="font-mono">default._bimi.{fromDomain || "yourdomain.com"}</code> →{" "}
+						<code className="font-mono wrap-anywhere">
+							v=BIMI1; l={bimiLogoUrl || `${appUrl || ""}/bimi/algorithm-ai.svg`};
+						</code>{" "}
+						<ButtonCopy
+							value={`v=BIMI1; l=${bimiLogoUrl || `${appUrl || ""}/bimi/algorithm-ai.svg`};`}
+							label="Copy BIMI record"
+						/>
+					</>
+				}
+			>
+				<Input
+					name="bimiLogoUrl"
+					value={bimiLogoUrl}
+					placeholder={`${appUrl || ""}/bimi/algorithm-ai.svg`}
+					className="font-mono text-[13px]"
+					onChange={update("bimiLogoUrl")}
 				/>
 			</Field>
 		</Section>
@@ -445,7 +470,7 @@ function SectionWelcome({
 	);
 
 	function switchWelcome(isEnabled) {
-		const next = isEnabled ? prefillWelcome(welcome, { name: draft.name, description: draft.description }) : welcome;
+		const next = isEnabled ? prefillWelcome(welcome, { name: draft.name, description: draft.description, imageUrl: draft.imageUrl }) : welcome;
 		setDraft((current) => ({ ...current, isWelcomeEnabled: isEnabled, welcome: next }));
 		if (next !== welcome) setVersion((count) => count + 1);
 	}
