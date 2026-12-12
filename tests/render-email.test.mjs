@@ -125,10 +125,11 @@ test("emails render Rundown-style: black masthead, bordered box, section bar, bl
 	const { html } = renderEmail({
 		markdown: "Welcome in.\n\n## Action plan\n\n- ☐ Drag to Primary\n\n:::box\nInside\n:::\n\n<div data-button=\"\"><a href=\"https://example.com\">Follow</a></div>",
 		subject: "Welcome",
-		newsletter: { name: "The Algorithm AI", postalAddress: "1 Main St", theme: { emailStyle: "rundown" } },
+		newsletter: { name: "The Algorithm AI", imageUrl: "https://example.com/old-a-logo.png", postalAddress: "1 Main St", theme: { emailStyle: "rundown" } },
 	});
 	assert.match(html, /background:#000000;border-radius:12px/);
 	assert.ok(html.includes("/logos/algorithm-ai-email.png"), "brand logo in black header");
+	assert.ok(!html.includes("old-a-logo.png"), "square imageUrl does not override the banner");
 	assert.ok(!html.includes("☐"), "no checkbox squares");
 	assert.ok(html.includes("✓</span> Drag to Primary"));
 	assert.match(html, /\.body h2 \{[^}]*margin: 18px -20px 12px/);
@@ -148,4 +149,18 @@ test("normal is the default: no masthead, box or section bar", () => {
 	assert.ok(!html.includes("email-boxbody"));
 	assert.ok(!html.includes(".body h2 { background: #000000"));
 	assert.match(html, /<td class="body"><p>Welcome in\.<\/p>/);
+});
+
+test("saved Algorithm welcome: GIF steps, no body Follow, clean footer names", () => {
+	const { html } = renderEmail({
+		format: "rich",
+		html: `<p>Step 1</p><div data-callout=""><p>Promotions / Spam → Primary</p></div><p>Step 2</p><div data-callout=""><p>Contacts → Add news@thealgorithma i.com</p></div><p>Follow along: Instagram @thealgorithm.ai · X @thealgorithmai</p>`,
+		subject: "Welcome",
+		newsletter: { name: "The Algorithm AI", imageUrl: "https://example.com/old-a.png", postalAddress: "1 Main St", socialLinks: ["https://www.instagram.com/thealgorithm.ai", "https://x.com/thealgorithmai"], theme: { emailStyle: "rundown" } },
+	});
+	assert.ok(html.includes("/welcome/gmail-primary.gif"));
+	assert.ok(html.includes("/welcome/gmail-contacts.gif"));
+	assert.ok(!html.includes("Follow along:"));
+	assert.ok(!html.includes("thealgorithma i"));
+	assert.match(html, />Instagram<\/a> · <a[^>]*>X<\/a>/);
 });
