@@ -176,3 +176,15 @@ test("footer is tight and unsubscribe sits above the block Gmail trims as quoted
 	assert.ok(!text.includes("\n—\n"), "no signature delimiter in the text footer");
 	assert.ok(text.indexOf("Unsubscribe:") < text.indexOf("You're receiving this"));
 });
+
+test("Rundown step headings are big bold black headlines", () => {
+	const { html } = renderEmail({
+		format: "rich",
+		html: `<p>Step 1: Move us to Primary 📥</p><p>Drag it.</p><p>Step 2: Save our address ✅ — add us to contacts.</p><h3>Step 3: Grab your free PDF</h3>`,
+		subject: "Welcome",
+		newsletter: { name: "The Algorithm AI", postalAddress: "1 Main St", theme: { emailStyle: "rundown" } },
+	});
+	assert.equal((html.match(/<h3 style="font-size:28px;line-height:1\.15;font-weight:800;color:#000000;/g) ?? []).length, 3);
+	assert.ok(html.includes(">Step 1: Move us to Primary 📥</h3>"));
+	assert.ok(html.includes("<p>add us to contacts.</p>"));
+});
