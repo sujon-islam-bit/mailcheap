@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Globe, KeyRound, LayoutGrid, Send, Settings, Shield, Users } from "lucide-react";
+import { Globe, KeyRound, LayoutGrid, Send, Settings, Shield, SlidersHorizontal, Users } from "lucide-react";
 import { OWNER_ROLE, hasRole } from "@/lib/team-rules";
 import { cn } from "@/lib/utils";
 
@@ -63,6 +63,7 @@ const NEWSLETTER_ITEMS = [
 const ACCOUNT_ITEMS = [
 	{ href: "/domains", label: "Domains", icon: Globe, role: OWNER_ROLE },
 	{ href: "/api-keys", label: "API keys", icon: KeyRound, role: OWNER_ROLE },
+	{ href: "https://newsletter.thealgorithmai.com/panel.html", label: "Newsletter settings", icon: SlidersHorizontal, role: OWNER_ROLE },
 ];
 
 const ADMIN_ITEM = { href: "/admin", label: "Admin", icon: Shield };
