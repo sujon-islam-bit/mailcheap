@@ -5,16 +5,17 @@ export default function AvatarNewsletter({ newsletter, size = 20, className }) {
 	const radius = size >= 32 ? "rounded-lg" : "rounded-[5px]";
 
 	// Files served by the app are resized to the avatar; remote ones are thumbnails already.
-	if (newsletter?.imageUrl) {
+	const imageUrl = newsletter?.name === "The Algorithm AI" ? "/logos/algorithm-ai-email.png" : newsletter?.imageUrl;
+	if (imageUrl) {
 		return (
 			<Image
-				src={newsletter.imageUrl}
+				src={imageUrl}
 				alt=""
 				width={size}
 				height={size}
-				unoptimized={!newsletter.imageUrl.startsWith("/")}
+				unoptimized={!imageUrl.startsWith("/")}
 				className={cn(
-					"shrink-0 object-cover outline -outline-offset-1 outline-foreground/10",
+					newsletter?.name === "The Algorithm AI" ? "shrink-0 bg-black object-contain outline -outline-offset-1 outline-foreground/10" : "shrink-0 object-cover outline -outline-offset-1 outline-foreground/10",
 					radius,
 					className
 				)}
