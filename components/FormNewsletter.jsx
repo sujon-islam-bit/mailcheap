@@ -163,6 +163,7 @@ export default function FormNewsletter({
 					testRecipients={testRecipients}
 					welcomePause={welcomePause}
 					review={signupReviews?.welcome}
+					appUrl={appUrl}
 				/>
 			)}
 			{section === "cleanup" && <SectionCleanup {...form} totals={cleanupTotals} review={signupReviews?.lastChance} />}
@@ -451,6 +452,7 @@ function SectionWelcome({
 	welcomePause,
 	isCloud,
 	review,
+	appUrl,
 }) {
 	const paywall = usePaywall();
 	const hasPlan = paywall?.hasPlan ?? true;
@@ -470,7 +472,7 @@ function SectionWelcome({
 	);
 
 	function switchWelcome(isEnabled) {
-		const next = isEnabled ? prefillWelcome(welcome, { name: draft.name, description: draft.description, imageUrl: draft.imageUrl }) : welcome;
+		const next = isEnabled ? prefillWelcome(welcome, { name: draft.name, description: draft.description, imageUrl: draft.imageUrl, theme: newsletter.theme, socialLinks: newsletter.socialLinks, appUrl }) : welcome;
 		setDraft((current) => ({ ...current, isWelcomeEnabled: isEnabled, welcome: next }));
 		if (next !== welcome) setVersion((count) => count + 1);
 	}
