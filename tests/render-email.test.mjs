@@ -164,3 +164,15 @@ test("saved Algorithm welcome: GIF steps, no body Follow, clean footer names", (
 	assert.ok(!html.includes("thealgorithma i"));
 	assert.match(html, />Instagram<\/a> · <a[^>]*>X<\/a>/);
 });
+
+test("footer is tight and unsubscribe sits above the block Gmail trims as quoted text", () => {
+	const { html, text } = renderEmail({
+		markdown: "Welcome in.",
+		subject: "Welcome",
+		newsletter: { name: "The Algorithm AI", postalAddress: "1 Main St", socialLinks: ["https://www.instagram.com/thealgorithm.ai"], theme: { emailStyle: "rundown" } },
+	});
+	assert.match(html, /padding:14px 18px;font-size:13px;line-height:1\.45/);
+	assert.ok(html.indexOf(">Unsubscribe</a>") < html.indexOf("You're receiving this"), "unsubscribe before reason/address");
+	assert.ok(!text.includes("\n—\n"), "no signature delimiter in the text footer");
+	assert.ok(text.indexOf("Unsubscribe:") < text.indexOf("You're receiving this"));
+});
