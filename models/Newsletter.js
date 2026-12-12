@@ -183,6 +183,7 @@ const newsletterSchema = new mongoose.Schema(
 			shadow: { type: String },
 			spacing: { type: String },
 			emailAlign: { type: String },
+			emailStyle: { type: String },
 		},
 	},
 	{ timestamps: true }

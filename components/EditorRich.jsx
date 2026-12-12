@@ -5,6 +5,8 @@ import { EditorContent, useEditor } from "@tiptap/react";
 import FileHandler from "@tiptap/extension-file-handler";
 import { Placeholder } from "@tiptap/extensions";
 import StarterKit from "@tiptap/starter-kit";
+import { Heading1, ImagePlus, List, Minus, MousePointerClick, RectangleHorizontal, Rows3, TextQuote } from "lucide-react";
+import { saveTheme } from "@/app/(app)/newsletters/actions";
 import { HtmlBlock, editHtmlBlock } from "@/components/BlockHtml";
 import { Section, SectionsContext } from "@/components/BlockSection";
 import DialogContactFields from "@/components/DialogContactFields";
@@ -169,6 +171,9 @@ export default function EditorRich({
 
 	return (
 		<SectionsContext value={sections}>
+			<div className="flex flex-col gap-3 md:flex-row">
+				<DesignSidebar editor={editor} newsletter={newsletter} onPickImage={() => setIsPickingImage(true)} />
+				<div className="min-w-0 flex-1">
 			<EditorContent editor={editor} className="relative" />
 			<GutterProblems
 				editor={editor}
@@ -181,6 +186,8 @@ export default function EditorRich({
 			<MenuButton editor={editor} isEditingLink={isEditingButtonLink} onEditLink={setIsEditingButtonLink} actionLink={actionLink} />
 			<MenuImage editor={editor} />
 			<TooltipMergeTag editor={editor} contactFields={contactFields} />
+				</div>
+			</div>
 			<DialogImagePicker
 				open={isPickingImage}
 				onOpenChange={setIsPickingImage}
@@ -203,6 +210,52 @@ export default function EditorRich({
 				/>
 			</ProviderContactOptions>
 		</SectionsContext>
+	);
+}
+
+// Design blocks beside the editor: the Rundown-style pieces emails render with (lib/render-email.js).
+function DesignSidebar({ editor, newsletter, onPickImage }) {
+	const [emailStyle, setEmailStyle] = useState(newsletter?.theme?.emailStyle === "rundown" ? "rundown" : "normal");
+	const pickStyle = async (style) => {
+		setEmailStyle(style);
+		if (newsletter?._id) {
+			const result = await saveTheme(newsletter._id, { emailStyle: style });
+			if (result?.error) toast.error(result.error);
+			else toast.success(style === "rundown" ? "Rundown style on" : "Normal style on");
+		}
+	};
+	const blocks = [
+		{ label: "Section bar", icon: Rows3, run: () => editor.chain().focus().insertContent({ type: "heading", attrs: { level: 2 }, content: [{ type: "text", text: "Section" }] }).run() },
+		{ label: "Bordered box", icon: RectangleHorizontal, run: () => editor.chain().focus().insertContent({ type: "callout", content: [{ type: "paragraph", content: [{ type: "text", text: "Write inside the box." }] }] }).run() },
+		{ label: "Blue button", icon: MousePointerClick, run: () => editor.chain().focus().setNode("button").run() },
+		{ label: "Image", icon: ImagePlus, run: onPickImage },
+		{ label: "Heading", icon: Heading1, run: () => editor.chain().focus().setHeading({ level: 1 }).run() },
+		{ label: "Quote", icon: TextQuote, run: () => editor.chain().focus().setBlockquote().run() },
+		{ label: "List", icon: List, run: () => editor.chain().focus().toggleBulletList().run() },
+		{ label: "Divider", icon: Minus, run: () => editor.chain().focus().setHorizontalRule().run() },
+	];
+	return (
+		<aside aria-label="Design" className="shrink-0 md:w-40">
+			<p className="px-1 pb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">Design</p>
+			<div role="group" aria-label="Email style" className="mb-2 grid grid-cols-2 overflow-hidden rounded-lg border text-sm md:grid-cols-1">
+				{[
+					["rundown", "Rundown"],
+					["normal", "Normal"],
+				].map(([style, label]) => (
+					<button key={style} type="button" aria-pressed={emailStyle === style} onMouseDown={(event) => event.preventDefault()} onClick={() => pickStyle(style)} className={emailStyle === style ? "bg-foreground px-2.5 py-2 font-semibold text-background" : "bg-background px-2.5 py-2 hover:bg-accent"}>
+						{label}
+					</button>
+				))}
+			</div>
+			<div className="flex gap-1.5 overflow-x-auto pb-1 md:flex-col md:overflow-visible">
+				{blocks.map(({ label, icon: Icon, run }) => (
+					<button key={label} type="button" onMouseDown={(event) => event.preventDefault()} onClick={run} className="flex shrink-0 items-center gap-2 rounded-lg border bg-background px-2.5 py-2 text-left text-sm hover:bg-accent">
+						<Icon aria-hidden="true" className="size-4 shrink-0" />
+						{label}
+					</button>
+				))}
+			</div>
+		</aside>
 	);
 }
 

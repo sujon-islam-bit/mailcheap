@@ -489,7 +489,7 @@ function toFieldItem({ key, label, type }) {
 const SLASH_ITEMS = [
 	{ title: "Text", keywords: "paragraph", icon: Pilcrow, run: (chain) => chain.setParagraph() },
 	{ title: "Heading 1", keywords: "title h1 big", icon: Heading1, run: (chain) => chain.setHeading({ level: 1 }) },
-	{ title: "Heading 2", keywords: "subtitle h2", icon: Heading2, run: (chain) => chain.setHeading({ level: 2 }) },
+	{ title: "Section bar", tile: "Section", keywords: "heading 2 subtitle h2 design rundown black bar", icon: Heading2, run: (chain) => chain.setHeading({ level: 2 }) },
 	{ title: "Heading 3", keywords: "h3 small", icon: Heading3, run: (chain) => chain.setHeading({ level: 3 }) },
 	{ title: "Bulleted list", tile: "Bullets", keywords: "ul unordered", icon: List, run: (chain) => chain.toggleBulletList() },
 	{ title: "Numbered list", tile: "Numbers", keywords: "ol ordered", icon: ListOrdered, run: (chain) => chain.toggleOrderedList() },
@@ -498,13 +498,13 @@ const SLASH_ITEMS = [
 	{ title: "Image", keywords: "picture photo upload library", icon: ImagePlus, run: (chain) => chain, isImage: true },
 	{
 		title: "Button",
-		keywords: "cta call to action link",
+		keywords: "cta call to action link design rundown blue",
 		icon: MousePointerClick,
 		run: (chain) => chain.setNode("button"),
 	},
 	{
-		title: "Box",
-		keywords: "callout container update promo",
+		title: "Bordered box", tile: "Box",
+		keywords: "callout container update promo design rundown bordered",
 		icon: RectangleHorizontal,
 		run: (chain) => chain.wrapIn("callout"),
 	},

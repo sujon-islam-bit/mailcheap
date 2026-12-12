@@ -89,6 +89,10 @@ export default function DesignPage() {
 
 			<h2 id="emails">In emails</h2>
 			<p>
+				Pick Rundown in the editor's Design sidebar and emails written in the editor or in Markdown get a black masthead with your newsletter&apos;s name, a bordered
+				box for the words, black section bars for Heading 2, blue buttons and links, and a dark footer. Normal keeps your theme&apos;s look. The Design sidebar also inserts section bars, bordered boxes, blue buttons and pictures.
+			</p>
+			<p>
 				Apple Mail and other apps that load fonts show your theme&apos;s. Gmail, Outlook and a few others don&apos;t load fonts:
 				they show the closest system font, a sans-serif, a serif or a monospace like your theme&apos;s. Emails have no shadows, and
 				Outlook on Windows draws buttons with square corners.

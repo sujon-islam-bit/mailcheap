@@ -120,3 +120,28 @@ test("presend checks pass when everything is ready", () => {
 	assert.equal(blocking.length, 0);
 	assert.ok(checks.every(({ isOk }) => isOk));
 });
+
+test("emails render Rundown-style: black masthead, bordered box, section bar, blue button, dark footer", () => {
+	const { html } = renderEmail({
+		markdown: "Welcome in.\n\n## Action plan\n\n:::box\nInside\n:::\n\n![Alt](https://cdn.example.com/a.png)",
+		subject: "Welcome",
+		newsletter: { name: "The Algorithm AI", postalAddress: "1 Main St", theme: { emailStyle: "rundown" } },
+	});
+	assert.match(html, /background:#000000;border-radius:12px;color:#ffffff[^>]*>The Algorithm AI</);
+	assert.match(html, /class="body email-boxbody" style="[^"]*border:2px solid #111111/);
+	assert.match(html, /\.body h2 \{ background: #000000; color: #ffffff;/);
+	assert.match(html, /border:2px solid #111111;border-radius:12px;background:#ffffff;">\s*<p>Inside<\/p>/);
+	assert.match(html, /background:#111111;border-radius:12px;text-align:center;/);
+	assert.ok(html.includes("https://cdn.example.com/a.png"));
+});
+
+test("normal is the default: no masthead, box or section bar", () => {
+	const { html } = renderEmail({
+		markdown: "Welcome in.\n\n## Action plan",
+		subject: "Welcome",
+		newsletter: { name: "Field notes", postalAddress: "1 Main St", theme: {} },
+	});
+	assert.ok(!html.includes("email-boxbody"));
+	assert.ok(!html.includes(".body h2 { background: #000000"));
+	assert.match(html, /<td class="body"><p>Welcome in\.<\/p>/);
+});

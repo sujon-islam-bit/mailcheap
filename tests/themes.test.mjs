@@ -131,6 +131,7 @@ test("the API gives the values in effect and what was changed", () => {
 		shadow: "lifted",
 		spacing: "comfortable",
 		emailAlign: "center",
+		emailStyle: "normal",
 	});
 	assert.deepEqual(getThemeSummary({ theme: { preset: "swiss", radius: "large" } }), {
 		id: "swiss",
