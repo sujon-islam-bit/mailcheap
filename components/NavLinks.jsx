@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Globe, KeyRound, LayoutGrid, Send, Settings, Shield, SlidersHorizontal, Users } from "lucide-react";
+import { FileText, Globe, KeyRound, LayoutGrid, Send, Settings, Shield, SlidersHorizontal, Users } from "lucide-react";
 import { OWNER_ROLE, hasRole } from "@/lib/team-rules";
 import { cn } from "@/lib/utils";
 
@@ -20,7 +20,7 @@ export default function NavLinks({ isAdmin, role = OWNER_ROLE, onNavigate, notif
 			{groups.map((items, index) => (
 				<ul key={index} className={GROUP_CLASS}>
 					{items.map(({ href, label, icon: Icon }) => {
-						const isActive = href === "/" ? pathname === href : pathname.startsWith(href);
+						const isActive = href === "/" ? pathname === href : pathname === href || (pathname.startsWith(`${href}/`) && !(href === "/newsletters" && pathname.startsWith("/newsletters/design")));
 						return (
 							<li key={href}>
 								<Link
@@ -63,7 +63,8 @@ const NEWSLETTER_ITEMS = [
 const ACCOUNT_ITEMS = [
 	{ href: "/domains", label: "Domains", icon: Globe, role: OWNER_ROLE },
 	{ href: "/api-keys", label: "API keys", icon: KeyRound, role: OWNER_ROLE },
-	{ href: "https://newsletter.thealgorithmai.com/panel.html", label: "Newsletter settings", icon: SlidersHorizontal, role: OWNER_ROLE },
+	{ href: "/newsletters/design", label: "Newsletter settings", icon: SlidersHorizontal, role: "admin" },
+	{ href: "https://newsletter.thealgorithmai.com/panel.html", label: "PDF panel", icon: FileText, role: OWNER_ROLE },
 ];
 
 const ADMIN_ITEM = { href: "/admin", label: "Admin", icon: Shield };

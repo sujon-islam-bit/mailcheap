@@ -30,12 +30,12 @@ export default function FormTheme({ newsletter, postalAddress, isCustomizingAtSt
 	function apply(presetId) {
 		if (presetId === saved.preset) return setIsCustomizing(true);
 		const previous = saved;
-		const next = toValues({ preset: presetId });
+		const next = { ...toValues({ preset: presetId }), emailStyle: saved.emailStyle };
 		setSaved(next);
 		setDraft(next);
 		setApplyingId(presetId);
 		startSaving(async () => {
-			const result = await saveTheme(newsletter._id, { preset: presetId });
+			const result = await saveTheme(newsletter._id, { preset: presetId, emailStyle: saved.emailStyle });
 			setApplyingId(null);
 			if (result?.error) {
 				setSaved(previous);
@@ -71,8 +71,45 @@ export default function FormTheme({ newsletter, postalAddress, isCustomizingAtSt
 		setSavedAt(null);
 	}
 
+	function pickEmailStyle(emailStyle) {
+		if (emailStyle === draft.emailStyle) return;
+		if (isDirty) return setDraft({ ...draft, emailStyle });
+		const previous = saved;
+		const next = { ...saved, emailStyle };
+		setSaved(next);
+		setDraft(next);
+		startSaving(async () => {
+			const result = await saveTheme(newsletter._id, { emailStyle });
+			if (result?.error) {
+				setSaved(previous);
+				setDraft(previous);
+				return void toast.error(result.error);
+			}
+			toast.success(emailStyle === "rundown" ? "Rundown style on" : "Normal style on");
+		});
+	}
+
 	return (
 		<form onSubmit={save}>
+			<div className="mb-5 flex flex-wrap items-center gap-3">
+				<p className="text-sm font-medium">Email style</p>
+				<div role="group" aria-label="Email style" className="grid grid-cols-2 overflow-hidden rounded-lg border text-sm">
+					{[
+						["rundown", "Rundown"],
+						["normal", "Normal"],
+					].map(([style, label]) => (
+						<button
+							key={style}
+							type="button"
+							aria-pressed={draft.emailStyle === style}
+							onClick={() => pickEmailStyle(style)}
+							className={draft.emailStyle === style ? "bg-foreground px-4 py-2 font-semibold text-background" : "bg-background px-4 py-2 hover:bg-accent"}
+						>
+							{label}
+						</button>
+					))}
+				</div>
+			</div>
 			{isCustomizing ? (
 				<PanelCustomize
 					newsletter={newsletter}

@@ -14,7 +14,7 @@ import { runWithRequest } from "./stubs/next-headers.mjs";
 // button saves the choice in a cookie, which the layout reads to render the next page's sidebar the same way.
 const USER = { name: "Ada", email: "ada@example.com", image: null };
 const ACCOUNT = { _id: "6ad8aca8d652cc82ddbb1086", status: "active" };
-const LINKS = ["Overview", "Campaigns", "Contacts", "Settings", "Domains", "API keys"];
+const LINKS = ["Overview", "Campaigns", "Contacts", "Settings", "Domains", "API keys", "Newsletter settings", "PDF panel"];
 
 async function findSidebarProps(cookie) {
 	const jar = new Map(cookie === undefined ? [] : [[SIDEBAR_COOKIE, cookie]]);
@@ -59,7 +59,7 @@ describe("the dashboard's sidebar", () => {
 		assert.ok(findTag(html, "Collapse sidebar"));
 		assert.match(findTag(html, "Expand sidebar"), / inert=""/);
 		assert.equal(findInertPart(html).includes("Collapse sidebar"), false, "the logo and the collapse button work");
-		assert.match(html, /<a[^>]*href="\/"[^>]*>.*?MailCheap<\/span><\/a>/);
+		assert.match(html, /<a[^>]*href="\/"[^>]*>.*?The Algorithm<\/span><\/a>/);
 	});
 
 	test("collapsed, starts folded: the logo opens it, the button that keeps it open waits for it to unfold, and every link keeps its name", () => {
@@ -125,5 +125,17 @@ describe("the dashboard's sidebar", () => {
 			if (!name.endsWith(".jsx")) continue;
 			assert.doesNotMatch(await read(`components/${name}`), /&& \(?\s*<TooltipContent/, `${name}: a tooltip opened without its content has nothing to close it`);
 		}
+	});
+
+	test("Newsletter settings opens the internal Design page, and the external panel is the PDF panel", async () => {
+		const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
+		const nav = await read("components/NavLinks.jsx");
+		assert.match(nav, /href: "\/newsletters\/design", label: "Newsletter settings"/);
+		assert.match(nav, /href: "https:\/\/newsletter\.thealgorithmai\.com\/panel\.html", label: "PDF panel"/);
+		assert.doesNotMatch(nav, /panel\.html", label: "Newsletter settings"/);
+		const form = await read("components/FormTheme.jsx");
+		assert.match(form, /aria-label="Email style"/);
+		assert.match(form, /"rundown", "Rundown"/);
+		assert.match(form, /"normal", "Normal"/);
 	});
 });
