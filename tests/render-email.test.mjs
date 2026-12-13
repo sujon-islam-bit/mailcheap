@@ -152,6 +152,20 @@ test("normal is the default: no masthead, box or section bar", () => {
 	assert.match(html, /<td class="body"><p>Welcome in\.<\/p>/);
 });
 
+test("normal Algorithm email opens with the black logo banner and tagline", () => {
+	const { html } = renderEmail({
+		markdown: "Hey, welcome aboard.",
+		subject: "Welcome",
+		newsletter: { name: "The Algorithm AI", imageUrl: "https://example.com/old-a-logo.png", postalAddress: "1 Main St", theme: { emailStyle: "normal" } },
+	});
+	assert.match(html, /padding:30px 24px 26px;background:#000000;border-radius:8px/);
+	assert.ok(html.includes("/logos/algorithm-ai-email.png"), "new logo in the banner");
+	assert.ok(!html.includes("old-a-logo.png"), "old logo nowhere");
+	assert.ok(html.includes('AI news, <span style="color:#4d8dff;">without the noise.</span>'));
+	assert.ok(html.indexOf("without the noise.") < html.indexOf("Hey, welcome aboard."), "banner before the body");
+	assert.ok(!html.includes("email-boxbody"), "still normal, no Rundown box");
+});
+
 test("saved Algorithm welcome: GIF steps, no body Follow, clean footer names", () => {
 	const { html } = renderEmail({
 		format: "rich",
