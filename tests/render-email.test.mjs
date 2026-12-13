@@ -15,6 +15,7 @@ test("markdown emails get a footer with the unsubscribe placeholder and address"
 	assert.match(html, /<h1>Hello<\/h1>/);
 	assert.ok(html.includes(UNSUBSCRIBE_PLACEHOLDER));
 	assert.ok(html.includes("1 Main St, Paris"));
+	assert.match(html, /<td align="center"[^>]*text-align:center;[^>]*>\s*You're receiving this/);
 	assert.ok(text.includes("link (https://example.com)"));
 	assert.ok(text.includes(`Unsubscribe: ${UNSUBSCRIBE_PLACEHOLDER}`));
 	assert.ok(bytes > 0);

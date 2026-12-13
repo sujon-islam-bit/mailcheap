@@ -45,9 +45,10 @@ test("the editor's footer has the email footer's lines", () => {
 	assert.ok(email.html.includes(`${reason} <a `), "Unsubscribe follows the first sentence, on its line");
 	assert.match(email.html, />Unsubscribe<\/a><br>1 Main St, Springfield/);
 	// Plain text keeps the unsubscribe address on a line of its own.
-	assert.deepEqual(email.text.split("\n").slice(-4), ["—", reason, `Unsubscribe: ${UNSUBSCRIBE_PLACEHOLDER}`, "1 Main St, Springfield"]);
+	assert.deepEqual(email.text.split("\n").slice(-4), ["", `Unsubscribe: ${UNSUBSCRIBE_PLACEHOLDER}`, reason, "1 Main St, Springfield"]);
 
 	const footer = renderFooter();
+	assert.ok(footer.includes("text-center"), "the footer lines sit in the middle");
 	assert.deepEqual(readParagraphs(footer), [`${reason} Unsubscribe`, "1 Main St, Springfield"]);
 	assert.ok(readText(footer).startsWith(`${reason} Unsubscribe 1 Main St, Springfield Added to every email`));
 });

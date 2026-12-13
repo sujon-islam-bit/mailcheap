@@ -29,7 +29,7 @@ export default function FooterEmail({ newsletter }) {
 
 	return (
 		<footer className="px-5 pb-6 text-xs leading-relaxed text-muted-foreground [@media(pointer:fine)]:pl-12">
-			<div className="border-t border-border pt-5">
+			<div className="border-t border-border pt-5 text-center">
 				<p>
 					{getFooterReason(newsletter.name)} <span className="underline underline-offset-2">Unsubscribe</span>
 				</p>
