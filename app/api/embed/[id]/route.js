@@ -189,7 +189,7 @@ async function readFields(request) {
 		const body = isJson ? await request.json() : Object.fromEntries(await request.formData());
 		if (!isPlainObject(body)) return null;
 		const read = (key) => (typeof body[key] === "string" ? body[key] : "");
-		return { email: read("email"), firstName: read("first_name") || read("firstName"), website: read("website"), token: read("token") };
+		return { email: read("email"), firstName: read("first_name") || read("firstName"), website: read("website"), token: read("token"), skipWelcome: body.skipWelcome === true };
 	} catch {
 		return null;
 	}
