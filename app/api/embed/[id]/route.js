@@ -121,6 +121,7 @@ export async function POST(request, { params }) {
 		firstName: settings.askFirstName ? cleanFirstName(fields.firstName) : "",
 		country: readCountry(request.headers),
 		confirmReturning: true,
+		skipWelcome: fields.skipWelcome === true && host === "newsletter.thealgorithmai.com",
 	});
 	return reply.done({ result: isPending ? "pending" : "subscribed", inbox });
 }
